@@ -1,0 +1,51 @@
+# carhunt settings. Example defaults: change the city, price band, ages and mileage to your own search.
+search:
+  city_ar: "الرياض"          # Haraj city filter
+  city_en: "riyadh"          # CarSwitch path segment
+  city_aliases: ["riyadh", "الرياض", "رياض"]   # accepted values in source city fields
+  price_min: 35000           # SAR (negotiable band)
+  price_max: 60000
+  max_listing_age_days: 60   # ignore anything posted (or first seen) more than this ago
+  keep_unpriced: true        # ads with no price are kept for review (price may be in a comment or just not entered)
+  min_year: 2012             # hard floor; raise to 2016+ if you want newer only
+  max_mileage_km: 250000     # hard ceiling; review step flags >150k
+  new_car:                   # drop brand-new dealer stock from Haraj/Syarah (CarSwitch is always used cars)
+    min_year: 2025
+    max_km: 2000             # km missing counts as new
+  # Optional rule for models tagged `origin: chinese` in the catalogue (tighter cap, newer cars). Example:
+  # chinese:
+  #   price_max: 45000
+  #   max_age_years: 3         # model year >= current year - 3; year must be known
+
+filters:
+  allowed_specs: ["saudi", "gcc"]   # CarSwitch regional specs to keep
+  carswitch:
+    exclude_unavailable: true       # "not available" / Sold
+    exclude_self_switch: true       # Self Switch = seller-managed, not CarSwitch-handled
+    require_service_history: false  # true = drop "Service history: No"
+    require_first_owner: false
+
+sources:
+  carswitch:
+    enabled: true
+    max_pages_per_model: 5
+    nationwide_cities: [saudi, jeddah, dammam, al-khobar]   # extra city paths for models flagged nationwide
+    request_delay_sec: 2.0          # be polite
+  haraj:
+    enabled: true
+    use_api: true                   # Haraj GraphQL (same calls as the site): price/date filters, paging
+    max_pages_per_model: 5
+    hide_showrooms: false           # true = skip dealer (معرض) accounts
+    fetch_comments: true            # comments of ads that pass the hard filters
+    request_delay_sec: 2.0
+  syarah:
+    enabled: true                   # free, experimental parser (embedded JSON)
+    max_pages_per_make: 5
+    request_delay_sec: 2.0
+
+paths:
+  db: "data/carhunt.sqlite"
+  review_queue: "data/review_queue.jsonl"
+  review_decisions: "data/review_decisions.jsonl"
+  report: "data/report.md"
+  report_csv: "data/report.csv"

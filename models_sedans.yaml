@@ -1,0 +1,48 @@
+# Sedan catalogue for `--profile sedans` (separate DB, queue, decisions and report under data/sedans/).
+# Same format as models.yaml. carswitch: [make_slug, model_slug] as in /en/riyadh/used-cars/{make}/{model}
+# match: lowercase substrings / Arabic spellings used to recognise the model in titles (Haraj, Syarah)
+# Intentionally left out: Lexus and European luxury (BMW/Mercedes/Audi), SUV/crossover
+# versions (Corolla Cross etc. are in models.yaml). Add/remove freely.
+exclude_keywords: ["corolla cross", "كورولا كروس"]
+
+models:
+  # --- Toyota ---
+  toyota_camry:       {carswitch: [toyota, camry],     syarah_make: toyota,  body: sedan, match: ["camry", "كامري"]}
+  toyota_corolla:     {carswitch: [toyota, corolla],   syarah_make: toyota,  body: sedan, match: ["corolla", "كورولا", "كرولا"]}
+  toyota_yaris:       {carswitch: [toyota, yaris],     syarah_make: toyota,  body: sedan, match: ["yaris", "يارس"]}
+  toyota_avalon:      {carswitch: [toyota, avalon],    syarah_make: toyota,  body: sedan, match: ["avalon", "افالون", "أفالون"]}
+  # --- Hyundai / Kia ---
+  hyundai_elantra:    {carswitch: [hyundai, elantra],  syarah_make: hyundai, body: sedan, match: ["elantra", "النترا", "إلنترا", "الينترا"]}
+  hyundai_sonata:     {carswitch: [hyundai, sonata],   syarah_make: hyundai, body: sedan, match: ["sonata", "سوناتا"]}
+  hyundai_accent:     {carswitch: [hyundai, accent],   syarah_make: hyundai, body: sedan, match: ["accent", "اكسنت", "أكسنت"]}
+  hyundai_azera:      {carswitch: [hyundai, azera],    syarah_make: hyundai, body: sedan, match: ["azera", "ازيرا", "أزيرا"]}
+  kia_cerato:         {carswitch: [kia, cerato],       syarah_make: kia,     body: sedan, match: ["cerato", "سيراتو"]}
+  kia_k5:             {carswitch: [kia, k5],           syarah_make: kia,     body: sedan, match: ["optima", "اوبتيما", "أوبتيما", "kia k5", "كيا k5"]}
+  kia_pegas:          {carswitch: [kia, pegas],        syarah_make: kia,     body: sedan, match: ["pegas", "بيجاس"]}
+  kia_rio:            {carswitch: [kia, rio],          syarah_make: kia,     body: sedan, match: ["كيا ريو", "kia rio"]}
+  # --- Nissan ---
+  nissan_altima:      {carswitch: [nissan, altima],    syarah_make: nissan,  body: sedan, match: ["altima", "التيما", "ألتيما"]}
+  nissan_sunny:       {carswitch: [nissan, sunny],     syarah_make: nissan,  body: sedan, match: ["sunny", "صني"]}
+  nissan_sentra:      {carswitch: [nissan, sentra],    syarah_make: nissan,  body: sedan, match: ["sentra", "سنترا"]}
+  nissan_maxima:      {carswitch: [nissan, maxima],    syarah_make: nissan,  body: sedan, match: ["maxima", "ماكسيما"]}
+  # --- Honda ---
+  honda_accord:       {carswitch: [honda, accord],     syarah_make: honda,   body: sedan, match: ["accord", "اكورد", "أكورد"]}
+  honda_civic:        {carswitch: [honda, civic],      syarah_make: honda,   body: sedan, match: ["civic", "سيفيك"]}
+  # --- Mazda ---
+  mazda_3:            {carswitch: [mazda, mazda3],     syarah_make: mazda,   body: sedan, match: ["mazda 3", "mazda3", "مازدا 3", "مازدا3", "مازدا ٣"]}
+  mazda_6:            {carswitch: [mazda, "6"],     syarah_make: mazda,   body: sedan, match: ["mazda 6", "mazda6", "مازدا 6", "مازدا6"]}
+  # --- American ---
+  chevrolet_malibu:   {carswitch: [chevrolet, malibu], syarah_make: chevrolet, body: sedan, match: ["malibu", "ماليبو"]}
+  chevrolet_cruze:    {carswitch: [chevrolet, cruze],  syarah_make: chevrolet, body: sedan, match: ["cruze", "شفروليه كروز", "شيفروليه كروز", "شفرولية كروز"]}
+  ford_fusion:        {carswitch: [ford, fusion],      syarah_make: ford,    body: sedan, match: ["fusion", "فيوجن", "فيوجين"]}
+  ford_taurus:        {carswitch: [ford, taurus],      syarah_make: ford,    body: sedan, match: ["taurus", "تورس"]}
+  # --- European / other ---
+  vw_jetta:           {carswitch: [volkswagen, jetta], syarah_make: volkswagen, body: sedan, match: ["jetta", "جيتا"]}
+  vw_passat:          {carswitch: [volkswagen, passat], syarah_make: volkswagen, body: sedan, match: ["passat", "باسات"]}
+  mitsubishi_lancer:  {carswitch: [mitsubishi, lancer], syarah_make: mitsubishi, body: sedan, match: ["lancer", "لانسر"]}
+  # --- Chinese sedans: origin chinese, so the optional `search.chinese` rule in config.yaml applies ---
+  changan_eado:       {carswitch: [changan, eado],     origin: chinese, body: sedan, syarah_make: changan, match: ["eado", "ايدو", "إيدو"]}
+  chery_arrizo:       {carswitch: [chery, arrizo5],   origin: chinese, body: sedan, syarah_make: chery,   match: ["arrizo", "اريزو", "أريزو"]}
+  mg_5:               {carswitch: [mg, mg5],           origin: chinese, body: sedan, syarah_make: mg,      match: ["mg5", "mg 5", "ام جي 5", "ام جي5", "إم جي 5"]}
+  mg_6:               {carswitch: [mg, mg6],           origin: chinese, body: sedan, syarah_make: mg,      match: ["mg6", "mg 6", "ام جي 6", "ام جي6", "إم جي 6"]}
+  chery_arrizo6:      {carswitch: [chery, arrizo6],    origin: chinese, body: sedan, syarah_make: chery,   match: ["arrizo 6", "arrizo6", "اريزو 6", "اريزو6", "أريزو 6"]}

@@ -1,0 +1,10 @@
+# Overrides merged over config.yaml for `--profile sedans`. Anything not listed here is inherited.
+# Same city and listing-age rules as the SUV hunt, tightened because sedans have far more (cheap, old, new-dealer) ads.
+search:
+  price_max: 60000
+  min_year: 2016
+  max_mileage_km: 200000
+  new_car:                  # drop brand-new dealer stock from Haraj/Syarah (CarSwitch is always used cars)
+    min_year: 2025
+    max_km: 2000            # km missing counts as new
+  keep_unpriced: false      # sedans: skip ads with no price; set true to keep them for price-in-comment checks

@@ -1,0 +1,38 @@
+# SUV catalogue. key = canonical model id used across sources.
+# carswitch: [make_slug, model_slug] as in /en/riyadh/used-cars/{make}/{model}
+# match: lowercase substrings / Arabic spellings used to recognise the model in titles (Haraj, Syarah)
+# syarah_make: make slug for the Syarah scraper
+# Optional per-model keys:
+#   price_max: 75000          ceiling for this model, above the general band in config.yaml
+#   min_year: 2019            model-year floor for this model
+#   nationwide: true          also search the other CarSwitch cities listed in config.yaml (and Haraj without a city filter)
+#   haraj_cities: ["الرياض"]  with nationwide: only these Haraj cities
+#   origin: chinese           applies the optional `search.chinese` rule from config.yaml
+# Anything not listed here is not searched. Add and remove models freely.
+# exclude_keywords: a listing whose title/text contains one of these words is ignored even if it matches a model.
+exclude_keywords: []
+
+models:
+  # --- Toyota ---
+  toyota_rav4:        {carswitch: [toyota, rav-4],          syarah_make: toyota,     match: ["rav4", "rav 4", "rav-4", "راف فور", "راف4", "راف 4"]}
+  # --- Hyundai / Kia ---
+  hyundai_tucson:     {carswitch: [hyundai, tucson],        syarah_make: hyundai,    match: ["tucson", "توسان"]}
+  kia_sportage:       {carswitch: [kia, sportage],          syarah_make: kia,        match: ["sportage", "سبورتاج"]}
+  kia_sorento:        {carswitch: [kia, sorento],           syarah_make: kia,        match: ["sorento", "سورينتو", "سورنتو"]}
+  # --- Nissan ---
+  nissan_xtrail:      {carswitch: [nissan, x-trail],        syarah_make: nissan,     match: ["x-trail", "xtrail", "x trail", "اكس تريل", "اكستريل"]}
+  nissan_murano:      {carswitch: [nissan, murano],         syarah_make: nissan,     match: ["murano", "مورانو"]}
+  # --- Mazda ---
+  mazda_cx5:          {carswitch: [mazda, cx-5],            syarah_make: mazda,      match: ["cx-5", "cx5", "cx 5", "سي اكس 5", "سى اكس 5"]}
+  mazda_cx9:          {carswitch: [mazda, cx-9],            syarah_make: mazda,      match: ["cx-9", "cx9", "cx 9", "سي اكس 9", "سى اكس 9"]}
+  # --- Honda ---
+  honda_crv:          {carswitch: [honda, cr-v],            syarah_make: honda,      match: ["cr-v", "crv", "cr v", "سي ار في"]}
+  honda_zrv:          {carswitch: [honda, zr-v],            syarah_make: honda,      match: ["zr-v", "zrv", "zr v", "زد ار في"]}
+  # --- Mitsubishi ---
+  mitsubishi_outlander: {carswitch: [mitsubishi, outlander], syarah_make: mitsubishi, match: ["outlander", "اوتلاندر", "أوتلاندر"]}
+  # --- American ---
+  ford_territory:     {carswitch: [ford, territory],        syarah_make: ford,       match: ["territory", "تيريتوري", "تريتوري"]}
+  # --- European ---
+  vw_tiguan:          {carswitch: [volkswagen, tiguan],     syarah_make: volkswagen, match: ["tiguan", "تيجوان", "تيقوان"]}
+  peugeot_3008:       {carswitch: [peugeot, 3008],          syarah_make: peugeot,    match: ["3008"]}
+  peugeot_5008:       {carswitch: [peugeot, 5008],          syarah_make: peugeot,    match: ["5008"]}
