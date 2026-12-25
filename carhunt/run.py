@@ -3,6 +3,7 @@
   python -m carhunt.run fetch  [--sources carswitch,haraj,syarah]
   python -m carhunt.run report
   python -m carhunt.run recheck     (daily: is each shortlisted Haraj ad still up?)
+  python -m carhunt.run gui         (local web page over the report)
 
 `fetch` pulls listings, applies hard filters (price band, city, listing age,
 the SUV catalogue, year/mileage limits), checks CarSwitch status
@@ -229,6 +230,10 @@ def _day(iso: str | None) -> str:
     return (iso or "")[:10]
 
 
+def _read_json(p) -> dict:
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+
+
 def _shortlist(cfg, name: str = "shortlist.json") -> set[str]:
     p = _data(cfg, name)
     return set(json.loads(p.read_text())) if p.exists() else set()
@@ -270,6 +275,7 @@ def cmd_recheck(cfg) -> None:
     """Open the ad page of every shortlisted (and watched) Haraj car and record whether it is still up.
     Haraj's search returns a partial set, so "not in this fetch" does not mean "taken down"."""
     ids = _shortlist(cfg) | _shortlist(cfg, "shortlist2.json") | _shortlist(cfg, "watch.json")
+    ids |= {k for k, v in _read_json(_data(cfg, "gui_notes.json")).items() if v.get("fav")}   # GUI favourites
     ids = sorted(i for i in ids if i.startswith("haraj:"))
     delay = 2.5                                        # project rule: request delays >= 2 s
     rp = _data(cfg, "recheck.json")
@@ -283,8 +289,10 @@ def cmd_recheck(cfg) -> None:
     print(f"Rechecked {len(ids)} shortlisted Haraj ads -> data/recheck.json")
 
 
-def cmd_report(cfg, catalogue) -> None:
-    store = Store(cfg["paths"]["db"])
+def build_rows(cfg, catalogue, store: Store) -> tuple[list[dict], int, list, dict]:
+    """(rows, pending, gone, last): the report rows (CSV columns plus title/city/tier/_active), the number of listings
+    awaiting review, previously-passing listings gone from their source's latest run, and last_run.json.
+    Shared by `report` and the GUI; takes an open Store (opening one writes to the database)."""
     lr = _data(cfg, "last_run.json")
     last = json.loads(lr.read_text()) if lr.exists() else {"run_at": None, "sources": [], "stats": {}}   # e.g. fetch interrupted before it was written
     dec = decisions(cfg)
@@ -337,11 +345,15 @@ def cmd_report(cfg, catalogue) -> None:
             "changes": "; ".join(_change_str(c) for c in store.changes_for(r["source"], r["source_id"])),
             "review": d.get("notes", ""), "url": r["url"], "last_seen": _day(r["last_seen"]),
             "trim": tlabel,
+            "title": r["title"], "city": r["city"], "tier": tier,
             "_active": active,
         })
     rows.sort(key=lambda x: (not x["_active"], x["deal_pct"] is None, -(x["deal_pct"] or 0)))
+    return rows, pending, store.disappeared(last["sources"]), last
 
-    gone = store.disappeared(last["sources"])
+
+def cmd_report(cfg, catalogue) -> None:
+    rows, pending, gone, last = build_rows(cfg, catalogue, Store(cfg["paths"]["db"]))
     _write_csv(cfg, rows)
     _write_md(cfg, [x for x in rows if x["_active"]], gone, pending, last)
     new, changed = _write_sheet_diff(rows, cfg)
@@ -466,6 +478,10 @@ def main():
     ct = sub.add_parser("contact", help="seller phone of Haraj ads, through your logged-in browser (carhunt/contact.py)")
     ct.add_argument("ads", nargs="+", help="Haraj ad ids or links")
     ct.add_argument("--cdp", default=contact.CDP_URL)
+    g = sub.add_parser("gui", help="local web page to browse, filter and share the report's cars (carhunt/gui.py)")
+    g.add_argument("--port", type=int, default=8765)
+    g.add_argument("--host", default="127.0.0.1", help="0.0.0.0 = reachable on your Wi-Fi (needs --token)")
+    g.add_argument("--token", default="", help="word the other phones/laptops add to the link as ?token=WORD")
     rp = sub.add_parser("reports")
     rp.add_argument("--only", default="", help="comma-separated Syarah ids")
     rp.add_argument("--show", default="", help="comma-separated Syarah ids: print the full report (live)")
@@ -473,6 +489,10 @@ def main():
     a = ap.parse_args()
     if a.cmd == "contact":
         cmd_contact(a.ads, a.cdp)
+        return
+    if a.cmd == "gui":                     # serves every profile; switch between them in the page
+        from . import gui
+        gui.serve(a.host, a.port, a.token, a.profile)
         return
     cfg, catalogue = load_profile(a.profile)
     if a.cmd == "reports":

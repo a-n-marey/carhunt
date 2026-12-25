@@ -107,6 +107,9 @@ copyPaste/repeatCell). Verify with a SUMPRODUCT mismatch check before finishing.
 catalogue `models_sedans.yaml`, overrides in `config_sedans.yaml`, and everything under `data/sedans/` (database, review queue,
 decisions, shortlist, report, sheet diff). It never mixes with the SUV report. Same review and inspection rules apply.
 
+## GUI
+`python -m carhunt.run [--profile sedans] gui` (`carhunt/gui.py` + `carhunt/gui/index.html`, stdlib only) serves the report rows (`run.build_rows`, shared with `report`) for the family; it writes only `gui_notes.json` (favourites/status/notes, read by `recheck`), never decisions, shortlists, watch.json or the sheet.
+
 ## Conventions
 - Never commit `data/` (local DB, decisions).
 - Free sources only: no paid APIs, scraping services or proxies. Keep request delays ≥ 2 s.

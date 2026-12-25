@@ -73,6 +73,7 @@ python -m carhunt.run report                      # data/report.md + data/report
 | `reports [--only id,id] [--show id,id] [--save]` | Syarah inspection reports. `--show` prints the full report; with `--save` it writes `data/inspections/<id>.md`. |
 | `contact <ad id or link> …` | Reads a Haraj seller's number through *your own* logged-in Chrome (see [Seller phone numbers](#seller-phone-numbers)). |
 | `synced` | Marks `data/sheet_diff.json` as pushed to your Google Sheet. |
+| `gui [--port 8765] [--host H --token WORD]` | Local web page to browse, filter, compare and share the report's cars, see [GUI](#gui). |
 | `--profile NAME <command>` | Runs any command for a separate hunt, see [Profiles](#profiles). |
 
 ### The review step and decision format
@@ -95,6 +96,27 @@ delete or rewrite earlier lines; a later line for the same listing overrides the
 
 The default review rules (what to exclude, how to read inspections) are written out in `CLAUDE.md`. Edit them to match what you
 care about.
+
+## GUI
+
+A small web page over the same rows as `report`, for the people choosing the car together. No extra installs.
+
+```bash
+python -m carhunt.run gui                                  # opens http://127.0.0.1:8765 in your browser
+python -m carhunt.run --profile sedans gui                 # starts on the sedan hunt (switch in the page too)
+python -m carhunt.run gui --host 0.0.0.0 --token family42  # others on your Wi-Fi open http://<this pc>:8765/?token=family42
+```
+
+- **Cars**: filter by model, source, year, price, km, deal %, trim, listed now, favourites, short list, reserved,
+  free text; click a column to sort. On a phone the table turns into cards.
+- **Car panel**: ad text and comments (seller's highlighted), price/state history, Claude's review and inspection notes,
+  the deal score in words, the seller's phone if `contact` found it, and a **Copy summary** button for WhatsApp.
+- **★ favourite, status (to call / called / visited / rejected) and a private note** are kept in
+  `data/gui_notes.json` (`data/<profile>/` for a profile). Favourited Haraj cars are included in `recheck`.
+- **Compare**: tick 2–3 cars. **Refresh data** runs `recheck` or `report`; fetching and reviewing stay with Claude
+  (`/car-hunt`).
+- The GUI never changes the review decisions, shortlists, watch list or the Google Sheet. LAN mode needs `--token`;
+  anyone with the link and token can see the cars and edit the favourites/notes, so share it only with family.
 
 ## Configuration
 

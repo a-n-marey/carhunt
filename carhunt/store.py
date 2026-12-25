@@ -39,10 +39,10 @@ def listing_state(payload: dict) -> str:
 
 
 class Store:
-    def __init__(self, path: str):
+    def __init__(self, path: str, shared: bool = False):
         p = ROOT / path
         p.parent.mkdir(parents=True, exist_ok=True)
-        self.db = sqlite3.connect(p)
+        self.db = sqlite3.connect(p, check_same_thread=not shared)   # shared=True: caller serialises access (GUI lock)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
         have = {r["name"] for r in self.db.execute("PRAGMA table_info(listings)")}
