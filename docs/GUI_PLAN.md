@@ -66,8 +66,8 @@ with `textContent`, never `innerHTML`. Writes: temp file + rename under one `thr
 
 Fixture SQLite + decisions in a temp data dir: `build_rows` output == what `report` writes (CSV unchanged); `/api/cars`
 and `/api/car` shape; note/favourite write is atomic and validated; bad input rejected; token and Host checks; the GUI
-never touches decisions/shortlist files. Existing tests stay green. A manual Playwright smoke check is done once by the
-tester, not committed.
+never touches decisions/shortlist files. Existing tests stay green. `tests/test_gui_browser.py` (Playwright, headless Chromium, skipped if not installed) clicks through filters,
+detail, favourite/status/note persistence, copy summary, compare, phone layout and an injection title.
 
 ## Steps
 

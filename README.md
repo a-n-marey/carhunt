@@ -229,7 +229,8 @@ responsible for following each site's terms of use and for how you use any conta
 ## Development
 
 ```bash
-python -m pytest -q                # whole suite, offline, under a second
+python -m pytest -q                # whole suite, offline, a few seconds
+python -m pytest tests/test_gui_browser.py -q   # GUI clicked through in headless Chromium (skipped without Playwright)
 python -m pytest tests/test_pipeline.py::test_hard_filter -q
 ```
 
