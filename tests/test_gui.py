@@ -3,7 +3,9 @@ import csv
 import datetime as dt
 import io
 import json
+import sys
 import threading
+import time
 import urllib.request
 
 import pytest
@@ -218,3 +220,45 @@ def test_index_served_and_http_smoke(env):
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def fake_claude(tmp_path, monkeypatch):
+    """A stand-in for the Claude Code CLI: records its arguments, prints a line, exits 0."""
+    exe = tmp_path / "claude"
+    exe.write_text(f"#!{sys.executable}\nimport json, sys\n"
+                   f"open({str(tmp_path / 'argv.json')!r}, 'w').write(json.dumps(sys.argv[1:]))\nprint('review done')\n")
+    exe.chmod(0o755)
+    monkeypatch.setenv("CARHUNT_CLAUDE", str(exe))
+    return tmp_path / "argv.json"
+
+
+def wait_job(app):
+    for _ in range(100):
+        st = app.job_state()
+        if not st["running"]:
+            return st
+        time.sleep(0.05)
+    raise AssertionError("job did not finish")
+
+
+def test_full_hunt_runs_local_claude(env, monkeypatch):
+    tmp_path, _, app = env
+    argv_file = fake_claude(tmp_path, monkeypatch)
+    assert call(app, "GET", "/api/run")[2]["hunt_available"] is True
+    assert call(app, "POST", "/api/run", {"profile": "", "cmd": "hunt"})[0] == 200
+    st = wait_job(app)
+    assert st["code"] == 0 and "review done" in st["log"] and st["log"][0].startswith("$ claude -p")
+    argv = json.loads(argv_file.read_text())
+    assert argv[:2] == ["-p", "/car-hunt"] and "--allowedTools" in argv and "Bash(python -m carhunt.run:*)" in argv
+    assert gui.hunt_prompt("sedans") == "/sedan-hunt"
+    assert "--profile friend" in gui.hunt_prompt("friend") and "data/friend/" in gui.hunt_prompt("friend")
+
+
+def test_full_hunt_needs_claude_installed(env, monkeypatch):
+    _, _, app = env
+    monkeypatch.delenv("CARHUNT_CLAUDE", raising=False)
+    monkeypatch.setattr(gui.shutil, "which", lambda name: None)
+    assert call(app, "GET", "/api/run")[2]["hunt_available"] is False
+    code, _, out = call(app, "POST", "/api/run", {"profile": "", "cmd": "hunt"})
+    assert code == 400 and "not installed" in out["error"]
+    assert app.job_state()["running"] is False

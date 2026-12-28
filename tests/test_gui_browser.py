@@ -146,3 +146,23 @@ def test_phone_layout(browser, site):
     assert errors == []
     c.close()
 
+
+
+def test_full_hunt_button(browser, site, monkeypatch):
+    tmp_path, url = site
+    from tests.test_gui import fake_claude
+    monkeypatch.setattr(gui.shutil, "which", lambda name: None)
+    c, page, errors = open_page(browser, url)
+    page.click("#refreshBtn")
+    page.wait_for_selector("#refresh.open")
+    page.wait_for_function("() => document.getElementById('huntNote').textContent.length > 0")
+    assert page.is_disabled("#huntBtn")                               # no Claude Code on this PC
+    fake_claude(tmp_path, monkeypatch)
+    page.evaluate("pollJob()")                                         # re-poll: now available
+    page.wait_for_function("() => !document.getElementById('huntBtn').disabled")
+    page.once("dialog", lambda d: d.accept())                          # "Start a full hunt?"
+    page.click("#huntBtn")
+    page.wait_for_function("() => /finished/.test(document.getElementById('jobState').textContent)")
+    assert "exit code 0" in page.text_content("#jobState") and "review done" in page.text_content("#log")
+    assert errors == []
+    c.close()

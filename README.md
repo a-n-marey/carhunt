@@ -113,10 +113,20 @@ python -m carhunt.run gui --host 0.0.0.0 --token family42  # others on your Wi-F
   the deal score in words, the seller's phone if `contact` found it, and a **Copy summary** button for WhatsApp.
 - **★ favourite, status (to call / called / visited / rejected) and a private note** are kept in
   `data/gui_notes.json` (`data/<profile>/` for a profile). Favourited Haraj cars are included in `recheck`.
-- **Compare**: tick 2–3 cars. **Refresh data** runs `recheck` or `report`; fetching and reviewing stay with Claude
-  (`/car-hunt`).
-- The GUI never changes the review decisions, shortlists, watch list or the Google Sheet. LAN mode needs `--token`;
-  anyone with the link and token can see the cars and edit the favourites/notes, so share it only with family.
+- **Compare**: tick 2–3 cars. **Refresh data** runs `recheck` or `report`.
+- **Run full hunt** (in Refresh data) runs `claude -p "/car-hunt"` (or `/sedan-hunt`, or the selected profile) through the
+  Claude Code CLI on the PC that serves the page: fetch, Claude's review, recheck and report, 15–40 minutes, on that
+  PC's Claude subscription (no API key). The button is greyed out when `claude` is not installed. Claude may only run
+  `python -m carhunt.run …` and read/edit files; anything else is refused, so run `/car-hunt` once by hand first.
+- **Someone in another house**: install Tailscale on your PC and their phone, share the PC with them, start the GUI with
+  `--host 0.0.0.0 --token WORD` and send them `http://<PC's Tailscale IP, 100.x.x.x>:8765/?token=WORD`. Use the IP, not
+  the `.ts.net` name (the Host check refuses names). Never port-forward it to the internet: the link can start runs.
+- **Their own search** (other budget, city or models): add `models_<name>.yaml` (copy `models.yaml`) and optionally
+  `config_<name>.yaml` with only the settings that differ (see `config_sedans.yaml`). The profile appears in the page's
+  switch and Run full hunt uses it.
+- The GUI never changes the review decisions, shortlists, watch list or the Google Sheet itself (only the Claude run
+  does, under the rules in `CLAUDE.md`). LAN mode needs `--token`; anyone with the link and token can see the cars, edit
+  favourites/notes and start a full hunt, so share it only with family.
 
 ## Configuration
 

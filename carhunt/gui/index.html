@@ -21,6 +21,7 @@
   #filters input[type=number] { width:86px; }
   #filters input[type=search] { width:180px; }
   #msg { padding:0 16px; color:var(--bad); }
+  .muted { color:#6b7280; font-size:13px; }
   .wrap { padding:0 16px 40px; overflow-x:auto; }
   table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); }
   th, td { padding:6px 8px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap; }
@@ -99,7 +100,11 @@
 
 <div class="overlay" id="refresh"><div class="box"><button class="close" data-close="refresh">✕</button>
   <h2>Refresh data</h2>
-  <p>New cars come from a full fetch and review, which Claude does (<code>/car-hunt</code>). Here you can only:</p>
+  <p><b>Full hunt</b> fetches new ads for the hunt selected at the top (its search settings: city, price band, models),
+    then Claude reviews every new ad and the list updates. Takes about 15–40 minutes; use the filters afterwards to narrow down.</p>
+  <div class="actions"><button class="primary" data-run="hunt" id="huntBtn">Run full hunt (fetch + Claude review)</button></div>
+  <p id="huntNote" class="muted"></p>
+  <p>Quick jobs:</p>
   <div class="actions"><button class="primary" data-run="recheck">Recheck (are short-listed Haraj ads still up?)</button>
     <button class="primary" data-run="report">Rebuild report files</button></div>
   <p id="jobState"></p><pre id="log"></pre></div></div>
@@ -354,6 +359,8 @@ async function pollJob() {
     $("log").textContent = j.log.join("\n");
     $("jobState").textContent = j.running ? `Running ${j.cmd}…` : j.cmd ? `${j.cmd} finished (exit code ${j.code}).` : "";
     document.querySelectorAll("[data-run]").forEach((b) => b.disabled = j.running);
+    if (!j.hunt_available) $("huntBtn").disabled = true;
+    $("huntNote").textContent = j.hunt_available ? "" : "Claude Code isn't installed on the PC running this page, so a full hunt can't start from here.";
     if (j.running) pollTimer = setTimeout(pollJob, 1500);
     else if (j.cmd) load();
   } catch (e) { $("jobState").textContent = e.message; }
@@ -369,6 +376,7 @@ $("compareBtn").onclick = openCompare;
 $("refreshBtn").onclick = () => { $("refresh").classList.add("open"); pollJob(); };
 document.querySelectorAll("[data-close]").forEach((b) => b.onclick = () => $(b.dataset.close).classList.remove("open"));
 document.querySelectorAll("[data-run]").forEach((b) => b.onclick = async () => {
+  if (b.dataset.run === "hunt" && !confirm("Start a full hunt? It fetches new ads and has Claude review them (15–40 min).")) return;
   try { await api("/api/run", {profile, cmd: b.dataset.run}); pollJob(); } catch (e) { $("jobState").textContent = e.message; }
 });
 document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") { $("closeDetail").click(); document.querySelectorAll(".overlay").forEach((o) => o.classList.remove("open")); } });

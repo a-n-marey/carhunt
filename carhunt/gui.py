@@ -13,6 +13,7 @@ import hmac
 import ipaddress
 import json
 import os
+import shutil
 import socket
 import sqlite3
 import subprocess
@@ -32,6 +33,8 @@ INDEX = Path(__file__).parent / "gui" / "index.html"
 STATUSES = ("", "to call", "called", "visited", "rejected")
 NOTE_MAX = 500
 COOKIE = "carhunt_token"
+HUNT_TIMEOUT_S = 2 * 3600          # a full fetch + review takes 15–40 min; kill a run that hangs
+HUNT_TOOLS = ["Bash(python -m carhunt.run:*)", "Read", "Edit", "Write", "Glob", "Grep"]
 WATCHED = ("review_decisions.jsonl", "shortlist.json", "shortlist2.json", "recheck.json", "syarah_reports.json",
            "last_run.json")
 
@@ -39,6 +42,21 @@ WATCHED = ("review_decisions.jsonl", "shortlist.json", "shortlist2.json", "reche
 def profiles() -> list[str]:
     """'' (the SUV hunt) plus every profile with a models_<name>.yaml."""
     return [""] + sorted(p.stem[len("models_"):] for p in run.ROOT.glob("models_*.yaml"))
+
+
+def claude_bin() -> str | None:
+    """The Claude Code CLI on this PC (signed in with the owner's subscription); CARHUNT_CLAUDE overrides (tests)."""
+    return os.environ.get("CARHUNT_CLAUDE") or shutil.which("claude")
+
+
+def hunt_prompt(profile: str) -> str:
+    if not profile:
+        return "/car-hunt"
+    if profile == "sedans":
+        return "/sedan-hunt"
+    return (f"Run the car hunt for profile '{profile}': follow .claude/commands/car-hunt.md exactly, but add "
+            f"`--profile {profile}` to every `python -m carhunt.run` command and use the files under data/{profile}/ "
+            f"(review_queue.jsonl, review_decisions.jsonl, shortlist.json). Never touch other profiles' files.")
 
 
 class Busy(Exception):
@@ -134,18 +152,37 @@ class App:
 
     # ------------------------------------------------------------------ jobs (recheck / report)
     def start_job(self, profile: str, cmd: str) -> None:
-        if profile not in self.profile_list or cmd not in ("recheck", "report"):
+        """recheck / report: the CLI. hunt: fetch + Claude review + recheck + report through the local Claude Code CLI."""
+        if profile not in self.profile_list or cmd not in ("recheck", "report", "hunt"):
             raise ValueError("unknown profile or command")
         with self.lock:
             if self.job["running"]:
                 raise ValueError(f"{self.job['cmd']} is still running")
-            argv = [sys.executable, "-m", "carhunt.run"] + (["--profile", profile] if profile else []) + [cmd]
+            if cmd == "hunt":
+                exe = claude_bin()
+                if not exe:
+                    raise ValueError("Claude Code is not installed on this PC, so a full hunt can't run from here")
+                argv = [exe, "-p", hunt_prompt(profile), "--allowedTools", *HUNT_TOOLS]
+                shown = "$ claude -p " + json.dumps(hunt_prompt(profile), ensure_ascii=False)
+            else:
+                argv = [sys.executable, "-m", "carhunt.run"] + (["--profile", profile] if profile else []) + [cmd]
+                shown = "$ python " + " ".join(argv[1:])
             proc = subprocess.Popen(argv, cwd=run.ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                    text=True, encoding="utf-8", errors="replace")
+                                    stdin=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace")
             self.job.update(cmd=cmd, profile=profile, running=True, code=None)
             self.job["log"].clear()
-            self.job["log"].append("$ python " + " ".join(argv[1:]))
+            self.job["log"].append(shown)
+        if cmd == "hunt":
+            timer = threading.Timer(HUNT_TIMEOUT_S, self._kill, args=(proc,))
+            timer.daemon = True
+            timer.start()
         threading.Thread(target=self._follow, args=(proc,), daemon=True).start()
+
+    def _kill(self, proc) -> None:
+        if proc.poll() is None:
+            with self.lock:
+                self.job["log"].append(f"Stopped: no result after {HUNT_TIMEOUT_S // 60} minutes.")
+            proc.kill()
 
     def _follow(self, proc) -> None:
         for line in proc.stdout:
@@ -157,7 +194,9 @@ class App:
 
     def job_state(self) -> dict:
         with self.lock:
-            return {k: (list(v) if k == "log" else v) for k, v in self.job.items()}
+            state = {k: (list(v) if k == "log" else v) for k, v in self.job.items()}
+        state["hunt_available"] = bool(claude_bin())
+        return state
 
     # ------------------------------------------------------------------ HTTP
     def host_ok(self, host: str) -> bool:

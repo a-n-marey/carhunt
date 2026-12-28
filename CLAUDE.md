@@ -108,7 +108,7 @@ catalogue `models_sedans.yaml`, overrides in `config_sedans.yaml`, and everythin
 decisions, shortlist, report, sheet diff). It never mixes with the SUV report. Same review and inspection rules apply.
 
 ## GUI
-`python -m carhunt.run [--profile sedans] gui` (`carhunt/gui.py` + `carhunt/gui/index.html`, stdlib only) serves the report rows (`run.build_rows`, shared with `report`) for the family; it writes only `gui_notes.json` (favourites/status/notes, read by `recheck`), never decisions, shortlists, watch.json or the sheet.
+`python -m carhunt.run [--profile sedans] gui` (`carhunt/gui.py` + `carhunt/gui/index.html`, stdlib only) serves the report rows (`run.build_rows`, shared with `report`) for the family; it writes only `gui_notes.json` (favourites/status/notes, read by `recheck`), never decisions, shortlists, watch.json or the sheet. Its "Run full hunt" button starts `claude -p "/car-hunt"` (or the profile's hunt) here with only `python -m carhunt.run` + file tools allowed: when started that way, do the whole hunt without asking questions.
 
 ## Conventions
 - Never commit `data/` (local DB, decisions).
